@@ -1,0 +1,226 @@
+Introduce yourself?
+
+I am a core UI Developer with 12+ years of experience building .com websites for different organizations using HTML5, CSS3,
+JavaScript, Angular 18, React.js, and Redux. 
+In the past 2 years, I worked on the React migration team, where I converted the .net pages to react on united.com. 
+Frontend is React, and used ATMOS (Own library) components used company wide.
+
+Worked on Security features for users where they can manage there account like Forgot password, Forgot MileagePlus number, 
+security questions, Sign-in features, Miles-Pooling, United Club pass,  Recent Activity, dashboard updates and 
+KTN(Known Traveler Number), Accessibility guidelines features on united.com.
+
+used middleware such as redux-saga to handle asynchronous tasks such as API calls, data fetching, and impure actions in a more organized and efficient way.
+
+The new initiative worked on Miles-Pooling( points you get after traveling), TSA Precheck, Account security and management features, and Under18.
+
+Previously worked with Accelerator team for Visa Inc. remediation of MBDA modules like Application Management, Account Management, Portfolio Management, Analytics, Recurring billing, Virtual Terminal, etc for bank users like Wells Fargo,  Bank of America, etc
+
+Capital Group worked on DAVIS Project. Davis stands for Data visualization where we build different highcharts using react and integrate into the AEM., the backend is Java. Previously I worked on Creative Workbench, a writing tool where articles are published on capital group websites.
+
+At Cerner Corporation worked on the medical examination forms.
+
+In Office Depot worked on black Friday reporting.
+
+Satinos Technologies created a tax portal and a schoomin website for the Vignan schools.
+
+
+1. Code Splitting in React
+
+Code splitting is about loading only what’s needed. Instead of bundling the whole app upfront, you split it into chunks that load on demand.
+
+React provides React.lazy + Suspense for this.
+
+Example:
+
+import React, { Suspense } from "react";
+
+const Dashboard = React.lazy(() => import("./Dashboard"));
+
+export default function App() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <Dashboard />
+    </Suspense>
+  );
+}
+
+
+👉 This reduces initial bundle size and improves performance.
+
+
+2. Higher-Order Component (HOC)
+
+An HOC is a function that takes a component and returns a new component with additional props/logic.
+
+Often used for cross-cutting concerns (auth, logging, theming).
+
+Example:
+
+function withLogger(WrappedComponent) {
+  return function(props) {
+    console.log("Props:", props);
+    return <WrappedComponent {...props} />;
+  };
+}
+
+const UserProfile = (props) => <div>{props.name}</div>;
+export default withLogger(UserProfile);
+
+
+3. Pure Component vs Class Component
+
+Class Component: Basic stateful component using extends React.Component.
+
+Pure Component: Extends React.PureComponent and implements shallow prop/state comparison to avoid unnecessary re-renders.
+
+👉 Pure components = automatic shouldComponentUpdate with shallow compare.
+
+class Normal extends React.Component {
+  render() {
+    console.log("Normal render");
+    return <div>{this.props.value}</div>;
+  }
+}
+
+class Pure extends React.PureComponent {
+  render() {
+    console.log("Pure render");
+    return <div>{this.props.value}</div>;
+  }
+}
+
+
+4. Enable Dark and Light Theme
+
+Use CSS variables or context.
+
+Example with CSS variables + toggle:
+
+// index.css
+:root {
+  --bg: white;
+  --fg: black;
+}
+[data-theme="dark"] {
+  --bg: #121212;
+  --fg: #eee;
+}
+
+// App.tsx
+function App() {
+  const [theme, setTheme] = React.useState("light");
+  React.useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  return (
+    <div style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <button onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+        Toggle Theme
+      </button>
+    </div>
+  );
+}
+
+
+5. How to Avoid Re-Rendering
+
+Use React.memo for functional components.
+
+Use useCallback and useMemo for stable references.
+
+Avoid changing object/array props inline.
+
+Break components into smaller pieces.
+
+Example:
+
+const Button = React.memo(({ onClick }) => {
+  console.log("Button render");
+  return <button onClick={onClick}>Click</button>;
+});
+
+function App() {
+  const [count, setCount] = React.useState(0);
+  const handleClick = React.useCallback(() => setCount(c => c + 1), []);
+  return <Button onClick={handleClick} />;
+}
+
+
+
+6. Example for useCallback
+
+Prevents recreating the same function every render.
+
+function App() {
+  const [count, setCount] = React.useState(0);
+  const [text, setText] = React.useState("");
+
+  const increment = React.useCallback(() => setCount(c => c + 1), []);
+
+  return (
+    <div>
+      <button onClick={increment}>Count: {count}</button>
+      <input value={text} onChange={(e) => setText(e.target.value)} />
+    </div>
+  );
+}
+
+
+👉 Without useCallback, the increment function would be new every render.
+
+7. React Transition API (useTransition)
+
+Lets you mark state updates as “non-urgent.”
+
+Urgent updates (like typing) happen immediately; transition updates (like filtering large lists) can wait.
+
+import { useState, useTransition } from "react";
+
+function SearchList({ items }) {
+  const [query, setQuery] = useState("");
+  const [isPending, startTransition] = useTransition();
+
+  const filtered = items.filter(i => i.includes(query));
+
+  function handleChange(e) {
+    const val = e.target.value;
+    setQuery(val);
+    startTransition(() => {
+      // heavy filtering logic could go here
+    });
+  }
+
+  return (
+    <>
+      <input value={query} onChange={handleChange} />
+      {isPending && <p>Loading...</p>}
+      <ul>{filtered.map(i => <li key={i}>{i}</li>)}</ul>
+    </>
+  );
+}
+
+
+8. Custom Font Implementation
+
+Include fonts via Google Fonts, local CSS, or @font-face.
+
+Example with Google Fonts:
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+
+body {
+  font-family: 'Roboto', sans-serif;
+}
+
+
+Example with local font (React project):
+
+@font-face {
+  font-family: "MyFont";
+  src: url("/fonts/MyFont.woff2") format("woff2");
+}
+
+.custom-text {
+  font-family: "MyFont", sans-serif;
+}
